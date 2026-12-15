@@ -11,6 +11,7 @@ import { Card, Screen, ScreenHeader } from '@/components/ui/screen'
 import { PulseButton } from '@/components/ui/pulse-button'
 import { COMMITMENT_VAULT } from '@/constants/vault'
 import { theme } from '@/constants/theme'
+import { accountPublicKey } from '@/lib/account-key'
 import { loadCommitments } from '@/lib/commitments'
 import { fiatValue, formatFiat, friendlyActionError } from '@/lib/format'
 import { reminderBody, sendTestReminder } from '@/lib/reminders'
@@ -23,7 +24,7 @@ export default function SettingsScreen() {
   const prices = useSolPrices()
   const [note, setNote] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const address = account?.address.toBase58()
+  const address = accountPublicKey(account)?.toBase58()
 
   async function testReminder() {
     setError(null)

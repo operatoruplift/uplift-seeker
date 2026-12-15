@@ -44,6 +44,48 @@ export function buildLockMemo(input: Omit<LockMemo, 'app'>): LockMemo {
   }
 }
 
+export function createLockInstructions({
+  address,
+  lamports,
+  memo,
+}: {
+  address: PublicKey
+  lamports: number
+  memo: LockMemo
+}): TransactionInstruction[] {
+  return [
+    SystemProgram.transfer({
+      fromPubkey: address,
+      toPubkey: COMMITMENT_VAULT,
+      lamports,
+    }),
+    new TransactionInstruction({
+      programId: MEMO_PROGRAM_ID,
+      keys: [{ pubkey: address, isSigner: true, isWritable: false }],
+      data: Buffer.from(JSON.stringify(memo), 'utf8'),
+    }),
+  ]
+}
+
+export function compileLockTransaction({
+  address,
+  lamports,
+  memo,
+  recentBlockhash,
+}: {
+  address: PublicKey
+  lamports: number
+  memo: LockMemo
+  recentBlockhash: string
+}): VersionedTransaction {
+  const message = new TransactionMessage({
+    payerKey: address,
+    recentBlockhash,
+    instructions: createLockInstructions({ address, lamports, memo }),
+  }).compileToLegacyMessage()
+  return new VersionedTransaction(message)
+}
+
 export async function buildLockTransaction({
   address,
   connection,
@@ -59,32 +101,20 @@ export async function buildLockTransaction({
   latestBlockhash: { blockhash: string; lastValidBlockHeight: number }
   minContextSlot: number
 }> {
+  // Devnet can retire a blockhash in about half a minute when blocks are fast.
+  // `processed` is the newest hash, so the wallet has the full window to sign.
   const {
     context: { slot: minContextSlot },
     value: latestBlockhash,
-  } = await connection.getLatestBlockhashAndContext()
-
-  const instructions = [
-    SystemProgram.transfer({
-      fromPubkey: address,
-      toPubkey: COMMITMENT_VAULT,
-      lamports,
-    }),
-    new TransactionInstruction({
-      programId: MEMO_PROGRAM_ID,
-      keys: [{ pubkey: address, isSigner: true, isWritable: false }],
-      data: Buffer.from(JSON.stringify(memo), 'utf8'),
-    }),
-  ]
-
-  const message = new TransactionMessage({
-    payerKey: address,
-    recentBlockhash: latestBlockhash.blockhash,
-    instructions,
-  }).compileToLegacyMessage()
+  } = await connection.getLatestBlockhashAndContext('processed')
 
   return {
-    transaction: new VersionedTransaction(message),
+    transaction: compileLockTransaction({
+      address,
+      lamports,
+      memo,
+      recentBlockhash: latestBlockhash.blockhash,
+    }),
     latestBlockhash,
     minContextSlot,
   }

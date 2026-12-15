@@ -54,6 +54,14 @@ If the variable is missing, the app uses that same URL as the default.
 npm run android
 ```
 
+5. Run the unit tests. They cover the lock transaction shape, price formatting, and duplicate proof rejection.
+
+```bash
+npm test
+```
+
+`scripts/send-devnet-lock.ts` builds that same lock transaction with a throwaway key, signs it, and sends it to devnet.
+
 ## Build a signed release APK
 
 The `android` directory is generated and gitignored, matching the Expo template. Generate a release keystore on your machine and do not commit it.
@@ -154,7 +162,7 @@ On Solana devnet the app:
 
 1. Connects with `connect()`, which authorizes a Mobile Wallet Adapter session for chain `solana:devnet`.
 2. Reads the authorized address and the devnet SOL balance over RPC.
-3. Requests devnet SOL with `connection.requestAirdrop`. Rate limit errors are shown in the UI.
+3. Requests devnet SOL with `connection.requestAirdrop`. The public devnet RPC faucet currently answers HTTP 410. The screen says to fund the address from a devnet faucet, then check the balance again.
 4. Locks a commitment with `signAndSendTransactions`. The transaction is a System Program transfer of the deposit to a fixed devnet vault address, plus a Memo program instruction. The memo is compact JSON: `{app, goal, days, deposit_sol, fiat, fiat_value_at_lock, cg_price, ts}`.
 5. Signs the daily proof with `signMessages`. The message is `uplift-pulse proof | day N | goal | sha256 | timestamp`.
 
@@ -168,13 +176,31 @@ Uplift Pulse is a new, separate feature and a new native app for Operator Uplift
 
 The Operator Uplift web app at operatoruplift.com is a different product and is already listed in the Solana dApp Store. This repository does not wrap that site. The phone features here are the live local-currency commitment deposit, camera-only proof, the reminder with the amount on the line, and Mobile Wallet Adapter signing.
 
+## Devnet signatures
+
+`getSignatureStatuses` on `https://api.devnet.solana.com` reports both locks finalized, with `err` null.
+
+On-device Mobile Wallet Adapter lock. Fake Wallet signed it with `signAndSendTransactions` and sent it to devnet. Memo: Morning run, 0.05 SOL, USD 2.75, CoinGecko price 55.07.
+
+https://explorer.solana.com/tx/5gBJLPKVDS9Pa7aPAK87WKNmQEVqUmKgFMXgwnxkEL7TSQ1FJnxYEQXYyXSpP1je83sNzixAEAey4cgPjTP5ZEMp?cluster=devnet
+
+The same builder, run by `scripts/send-devnet-lock.ts` with a throwaway key on this machine. Memo: Morning run, 0.05 SOL, VND 71537, CoinGecko price 1430745.
+
+https://explorer.solana.com/tx/3Geih6dUG47kDAMhJLBbFeQW4vnqaMmLijnqg83BCBqrQrg6XQUN25ZfTR6rReC4MTQeFkxRomo4BgJjrqytzBqf?cluster=devnet
+
+The public `requestAirdrop` RPC is closed on this cluster (HTTP 410). Both addresses were funded from a devnet faucet before the lock. The in-app button does not claim a successful airdrop from that closed RPC.
+
 ## Screenshots
 
-Captured from an Android emulator. The first screen is Uplift Pulse before connect. The second is the Solana Mobile Fake Wallet authorize screen for this app on devnet. Status "Verification failed" is the Fake Wallet asset-link check for https://operatoruplift.com. Authorize is still available.
+Captured on an Android 12 emulator at 720x1280. Connect, the live CoinGecko amount, the devnet lock, and the signed daily proof (streak 1, 6 days left).
 
 ![Connect wallet](docs/screenshots/01-connect.png)
 
-![Fake Wallet authorize on devnet](docs/screenshots/02-authorize.png)
+![Live commitment deposit](docs/screenshots/02-price.png)
+
+![Locked commitment on devnet](docs/screenshots/03-locked.png)
+
+![Signed daily proof](docs/screenshots/04-proof.png)
 
 ## App map
 

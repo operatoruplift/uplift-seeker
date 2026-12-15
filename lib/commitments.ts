@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import type { DayCount } from '@/constants/commitment'
+import { isDuplicateProofHash } from '@/lib/proof-rules'
 
 const STORAGE_KEY = 'uplift-pulse.commitments.v1'
 
@@ -58,7 +59,8 @@ export async function addProof(id: string, proof: ProofRecord): Promise<Commitme
 
 export async function isKnownProofHash(hash: string): Promise<boolean> {
   const all = await loadCommitments()
-  return all.some((item) => item.proofs.some((proof) => proof.sha256 === hash))
+  const known = all.flatMap((item) => item.proofs.map((proof) => proof.sha256))
+  return isDuplicateProofHash(hash, known)
 }
 
 function isCommitment(value: unknown): value is CommitmentRecord {

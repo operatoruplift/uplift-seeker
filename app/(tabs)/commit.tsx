@@ -17,6 +17,7 @@ import { PulseButton } from '@/components/ui/pulse-button'
 import { DAY_OPTIONS, DEPOSIT_PRESETS, PROOF_TIMES, type DayCount } from '@/constants/commitment'
 import { COMMITMENT_VAULT } from '@/constants/vault'
 import { theme } from '@/constants/theme'
+import { accountPublicKey } from '@/lib/account-key'
 import { loadCommitments, saveCommitment, type CommitmentRecord } from '@/lib/commitments'
 import { fiatValue, formatChange, formatClock, formatFiat, formatSol, friendlyActionError } from '@/lib/format'
 import { buildLockMemo, buildLockTransaction, nowUnixSeconds, solToLamports } from '@/lib/lock-transaction'
@@ -36,7 +37,7 @@ function parseDeposit(input: string): number | null {
 
 export default function CommitScreen() {
   const { account, connection, signAndSendTransactions } = useMobileWallet()
-  const address = account?.address
+  const address = accountPublicKey(account)
   const { getExplorerUrl } = useCluster()
   const { currency } = useCurrency()
   const prices = useSolPrices()

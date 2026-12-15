@@ -27,6 +27,18 @@ Uplift Pulse is a native Expo React Native app scaffolded from the official Sola
 
 Uplift Pulse is a new, separate native Android app for Operator Uplift, built from Dec 1, 2026 for this hackathon. It is not a change to the existing operatoruplift.com web app and it is not a web view of that site. The new feature is the Seeker flow: a commitment deposit shown live in local currency with CoinGecko, camera-only daily proof, a reminder that names the amount, and Mobile Wallet Adapter connect and sign on devnet. Operator Uplift has 7,150 accounts. Finishers get rewarded.
 
+## Devnet lock signatures
+
+On-device Mobile Wallet Adapter (`signAndSendTransactions`), finalized on devnet:
+
+https://explorer.solana.com/tx/5gBJLPKVDS9Pa7aPAK87WKNmQEVqUmKgFMXgwnxkEL7TSQ1FJnxYEQXYyXSpP1je83sNzixAEAey4cgPjTP5ZEMp?cluster=devnet
+
+The same transaction builder, signed by a throwaway key in `scripts/send-devnet-lock.ts` and sent to devnet, finalized:
+
+https://explorer.solana.com/tx/3Geih6dUG47kDAMhJLBbFeQW4vnqaMmLijnqg83BCBqrQrg6XQUN25ZfTR6rReC4MTQeFkxRomo4BgJjrqytzBqf?cluster=devnet
+
+A live camera photo was hashed on the phone and signed with `signMessages`. A test reminder then posted "$2.74 on the line. prove it by 21:00". The public devnet RPC faucet answers HTTP 410, so the wallets were funded from a devnet faucet before the lock. The app says so on screen.
+
 ## Links
 
 - App repository: https://github.com/operatoruplift/uplift-seeker

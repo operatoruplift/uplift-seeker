@@ -1,10 +1,7 @@
 import * as Crypto from 'expo-crypto'
 import { File } from 'expo-file-system'
 
-export function proofMessage(input: { day: number; goal: string; sha256: string; ts: string }): string {
-  const goal = input.goal.replace(/\|/g, '/').trim()
-  return `uplift-pulse proof | day ${input.day} | ${goal} | ${input.sha256} | ${input.ts}`
-}
+export { isDuplicateProofHash, proofMessage } from '@/lib/proof-rules'
 
 function toHex(bytes: Uint8Array): string {
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')

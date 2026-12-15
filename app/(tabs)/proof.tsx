@@ -64,7 +64,14 @@ export default function ProofScreen() {
     setBusy(true)
     setError(null)
     try {
-      const picture = await cameraRef.current.takePictureAsync({ quality: 0.5 })
+      // skipProcessing avoids a second JPEG encode. On a software-rendered emulator that encode
+      // can stall long enough that the capture looks frozen.
+      const picture = await Promise.race([
+        cameraRef.current.takePictureAsync({ quality: 0.4, shutterSound: false, skipProcessing: true }),
+        new Promise<never>((_, reject) => {
+          setTimeout(() => reject(new Error('The camera took too long. Close it and try again.')), 20_000)
+        }),
+      ])
       if (!picture?.uri) throw new Error('The camera did not return a photo.')
       const hash = await sha256OfUri(picture.uri)
       if (await isKnownProofHash(hash)) {
@@ -142,6 +149,7 @@ export default function ProofScreen() {
             onPress={() => void capture()}
           />
           <PulseButton label="Close" tone="ghost" onPress={() => setMode('idle')} />
+          {error ? <Text style={styles.error}>{error}</Text> : null}
         </View>
       </View>
     )

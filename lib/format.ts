@@ -50,6 +50,9 @@ export function formatClock(hour: number, minute: number): string {
 
 export function friendlyActionError(error: unknown): string {
   const message = error instanceof Error ? error.message : typeof error === 'string' ? error : 'Something went wrong'
+  if (/410|faucet is closed|faucet\.solana\.com/i.test(message)) {
+    return 'The public devnet faucet on this RPC is closed. Fund the address from a devnet faucet, then check the balance again.'
+  }
   if (/429|rate limit|too many requests|airdrop limit/i.test(message)) {
     return 'Devnet airdrop is rate limited right now. Wait a minute and try a smaller amount.'
   }
