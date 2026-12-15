@@ -170,13 +170,11 @@ The Operator Uplift web app at operatoruplift.com is a different product and is 
 
 ## Screenshots
 
+Captured from an Android emulator. The first screen is Uplift Pulse before connect. The second is the Solana Mobile Fake Wallet authorize screen for this app on devnet. Status "Verification failed" is the Fake Wallet asset-link check for https://operatoruplift.com. Authorize is still available.
+
 ![Connect wallet](docs/screenshots/01-connect.png)
 
-![Commitment deposit in local currency](docs/screenshots/02-commit.png)
-
-![Live photo proof](docs/screenshots/03-proof.png)
-
-![Pulse prices from CoinGecko](docs/screenshots/04-pulse.png)
+![Fake Wallet authorize on devnet](docs/screenshots/02-authorize.png)
 
 ## App map
 
