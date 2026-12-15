@@ -1,22 +1,23 @@
 {
   "expo": {
-    "name": "uplift-pulse",
+    "name": "Uplift Pulse",
     "slug": "uplift-pulse",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "uplift-pulse",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#0E1116"
       },
-      "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
-      "package": "com.anonymous.uplift_pulse"
+      "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW", "android.permission.RECORD_AUDIO"],
+      "package": "com.operatoruplift.pulse",
+      "versionCode": 1
     },
     "web": {
       "bundler": "metro",
@@ -37,18 +38,28 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#FFFFFF",
-          "dark": {
-            "backgroundColor": "#000000",
-            "image": "./assets/images/splash-icon.png"
-          },
+          "backgroundColor": "#0E1116",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain"
         }
       ],
       "expo-status-bar",
-      "expo-web-browser"
+      "expo-web-browser",
+      "expo-localization",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Uplift Pulse to use the camera for your daily live photo proof.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#F6C453"
+        }
+      ]
     ],
     "experiments": {
       "reactCompiler": true,

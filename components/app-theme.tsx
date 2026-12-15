@@ -1,20 +1,19 @@
 import { PropsWithChildren } from 'react'
-import { DarkTheme as AppThemeDark, DefaultTheme as AppThemeLight, ThemeProvider } from 'expo-router'
-import { useColorScheme } from 'react-native'
+import { DarkTheme, ThemeProvider } from 'expo-router'
+import { theme } from '@/constants/theme'
 
-export function useAppTheme() {
-  const colorScheme = useColorScheme()
-  const isDark = colorScheme === 'dark'
-  const theme = isDark ? AppThemeDark : AppThemeLight
-  return {
-    colorScheme,
-    isDark,
-    theme,
-  }
+const navTheme = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    background: theme.bg,
+    card: theme.bg,
+    text: theme.text,
+    border: theme.line,
+    primary: theme.gold,
+  },
 }
 
 export function AppTheme({ children }: PropsWithChildren) {
-  const { theme } = useAppTheme()
-
-  return <ThemeProvider value={theme}>{children}</ThemeProvider>
+  return <ThemeProvider value={navTheme}>{children}</ThemeProvider>
 }

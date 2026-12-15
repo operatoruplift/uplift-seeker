@@ -1,28 +1,38 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MobileWalletProvider } from '@wallet-ui/react-native-web3js'
 import { PropsWithChildren } from 'react'
+import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { AuthProvider } from '@/components/auth/auth-provider'
 import { ClusterProvider, useCluster } from '@/components/cluster/cluster-provider'
 import { AppTheme } from '@/components/app-theme'
+import { CurrencyProvider } from '@/components/price/currency-provider'
+import { ReminderSync } from '@/components/reminders/reminder-sync'
+import { AppConfig } from '@/constants/app-config'
 
-const identity = { name: 'Uplift Pulse' }
+const identity = { name: 'Uplift Pulse', uri: AppConfig.uri, icon: 'icon.png' }
 const queryClient = new QueryClient()
+
 export function AppProviders({ children }: PropsWithChildren) {
   return (
     <AppTheme>
-      <QueryClientProvider client={queryClient}>
-        <ClusterProvider>
-          <SolanaProvider>
-            <AuthProvider>{children}</AuthProvider>
-          </SolanaProvider>
-        </ClusterProvider>
-      </QueryClientProvider>
+      <SafeAreaProvider>
+        <QueryClientProvider client={queryClient}>
+          <CurrencyProvider>
+            <ClusterProvider>
+              <SolanaProvider>
+                <AuthProvider>
+                  <ReminderSync />
+                  {children}
+                </AuthProvider>
+              </SolanaProvider>
+            </ClusterProvider>
+          </CurrencyProvider>
+        </QueryClientProvider>
+      </SafeAreaProvider>
     </AppTheme>
   )
 }
 
-// We have this SolanaProvider because of the network switching logic.
-// If you only connect to a single network, use MobileWalletProvider directly.
 function SolanaProvider({ children }: PropsWithChildren) {
   const { selectedCluster } = useCluster()
   return (

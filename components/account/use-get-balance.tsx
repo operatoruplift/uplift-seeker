@@ -2,8 +2,12 @@ import { PublicKey } from '@solana/web3.js'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMobileWallet } from '@wallet-ui/react-native-web3js'
 
+export function balanceQueryKey({ address, endpoint }: { address: PublicKey; endpoint: string }) {
+  return ['get-balance', { endpoint, address }] as const
+}
+
 export function useGetBalanceQueryKey({ address, endpoint }: { address: PublicKey; endpoint: string }) {
-  return ['get-balance', { endpoint, address }]
+  return balanceQueryKey({ address, endpoint })
 }
 
 export function useGetBalance({ address }: { address: PublicKey }) {

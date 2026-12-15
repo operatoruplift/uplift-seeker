@@ -1,11 +1,10 @@
 import { createContext, type PropsWithChildren, use, useMemo } from 'react'
-import { SignInOutput, useMobileWallet } from '@wallet-ui/react-native-web3js'
-import { AppConfig } from '@/constants/app-config'
+import { useMobileWallet, type Account } from '@wallet-ui/react-native-web3js'
 import { useMutation } from '@tanstack/react-query'
 
 export interface AuthState {
   isAuthenticated: boolean
-  signIn: () => Promise<SignInOutput>
+  signIn: () => Promise<Account>
   signOut: () => Promise<void>
 }
 
@@ -21,13 +20,10 @@ export function useAuth() {
 }
 
 function useSignInMutation() {
-  const { signIn } = useMobileWallet()
+  const { connect } = useMobileWallet()
 
   return useMutation({
-    mutationFn: async () =>
-      await signIn({
-        uri: AppConfig.uri,
-      }),
+    mutationFn: async () => await connect(),
   })
 }
 
@@ -40,7 +36,6 @@ export function AuthProvider({ children }: PropsWithChildren) {
       signIn: async () => await signInMutation.mutateAsync(),
       signOut: async () => await disconnect(),
       isAuthenticated: (accounts?.length ?? 0) > 0,
-      isLoading: signInMutation.isPending,
     }),
     [accounts, disconnect, signInMutation],
   )
