@@ -93,7 +93,15 @@ signingConfigs {
 
 Inside `buildTypes.release`, set `signingConfig signingConfigs.release`.
 
-`scripts/apply-release-signing.py` does that edit after prebuild. Then:
+`scripts/apply-release-signing.py` does that edit after prebuild.
+
+`react-native-snackbar` still points Gradle at `proguard-android.txt`, which current Android Gradle Plugin refuses. After `npm install`, and again if you reinstall dependencies, run:
+
+```bash
+python3 scripts/patch-android-deps.py
+```
+
+Then:
 
 ```bash
 export UPLIFT_KEYSTORE="$HOME/.uplift-pulse/uplift-pulse-release.keystore"
@@ -104,7 +112,7 @@ python3 scripts/apply-release-signing.py
 cd android && ./gradlew assembleRelease
 ```
 
-The universal APK is written to `android/app/build/outputs/apk/release/app-release.apk`. Copy it to `uplift-pulse.apk` if you want that filename.
+The APK is written to `android/app/build/outputs/apk/release/app-release.apk`. Copy it to `uplift-pulse.apk` if you want that filename. Seeker needs `arm64-v8a`. To also install on an x86_64 emulator, set `reactNativeArchitectures=arm64-v8a,x86_64` in `android/gradle.properties` before the Gradle build. The shipped release APK was built with those two ABIs.
 
 Install:
 
