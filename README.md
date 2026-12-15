@@ -1,5 +1,7 @@
 # Uplift Pulse
 
+Demo video: https://github.com/operatoruplift/uplift-seeker/releases/download/v1.0.0/demo.mp4
+
 Uplift Pulse is a native Android app for Operator Uplift on Solana Seeker. You set a goal, lock a commitment deposit on devnet, and see that deposit live in your local currency. Daily proof is a camera photo on the phone. A reminder names the live amount. Wallet connect and signing use Mobile Wallet Adapter.
 
 Operator Uplift has 7,150 accounts. Finish the commitment and get rewarded.
